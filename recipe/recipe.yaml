@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/prefix-dev/recipe-format/main/schema.json
+schema_version: 1
+
+context:
+  name: sf-hamilton-sdk
+  version: "0.9.0"
+
+package:
+  name: ${{ name|lower }}
+  version: ${{ version }}
+
+source:
+  url: https://files.pythonhosted.org/packages/source/a/apache-hamilton-sdk/apache_hamilton_sdk-${{ version }}.tar.gz
+  sha256: d301179319d72355c2f5d936000a26b187e3b7a7a55c40da287a5740219368b3
+  patches:
+    - patches/0001-depend-on-sf-hamilton.patch
+
+build:
+  number: 0
+  noarch: python
+  script: ${{ PYTHON }} -m pip install . -vv --no-deps --no-build-isolation
+  python:
+    entry_points:
+      - hamilton-sdk = hamilton_sdk.cli.cli:cli
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - flit-core
+    - pip
+  run:
+    - python >=${{ python_min }}
+    - aiohttp
+    - click
+    - gitpython
+    - jinja2
+    - loguru
+    - posthog
+    - requests
+    - sf-hamilton >=1.43.0
+    - sqlglot
+
+tests:
+  - python:
+      imports:
+        - hamilton_sdk
+      pip_check: true
+      python_version:
+        - ${{ python_min }}.*
+        - "*"
+  - requirements:
+      run:
+        - pip
+        - python ${{ python_min }}.*
+    script:
+      - hamilton-sdk --help
+  - requirements:
+      run:
+        - pip
+        - python
+    script:
+      - hamilton-sdk --help
+
+about:
+  summary: Hamilton SDK for reading and writing to the Hamilton backend APIs that support the UI.
+  license: BSD-3-Clause
+  license_file: LICENSE
+  homepage: https://github.com/DAGWorks-Inc/hamilton
+  repository: https://github.com/dagworks-inc/hamilton/ui/sdk
+  documentation: https://hamilton.dagworks.io/en/latest/
+
+extra:
+  recipe-maintainers:
+    - rxm7706
